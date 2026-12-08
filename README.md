@@ -1,7 +1,24 @@
 # WebShop Course Project
 
-Course: Web Technologies 2026
+Viet Hung Nguyen — hung29122007@gmail.com
 
-See [PROJECT.md](PROJECT.md) for the project specification.
+## Implemented requirements:
 
-Use this README to document your solution, design decisions, and usage instructions.
+- 3. Frontend built with React.
+- 13. Browser-addressable routes for the shop, sign-up, login, account, and inventory. The last four pages are placeholders.
+
+## How to run
+
+### Frontend
+
+Use Node.js 22.12 or later within the 22.x release line.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite.
+
+### Backend
