@@ -1,33 +1,29 @@
 import { useEffect, useState } from 'react'
 import ItemCard from '../components/ItemCard.jsx'
 
-const apiUrl = import.meta.env.VITE_API_URL || '/api'
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 
 export default function Shop() {
   const [items, setItems] = useState([])
   const [status, setStatus] = useState('loading')
 
   useEffect(() => {
-    const controller = new AbortController()
-
     async function loadItems() {
       try {
-        const response = await fetch(`${apiUrl}/items/`, { signal: controller.signal })
+        const response = await fetch(`${API_URL}/items/`)
         if (!response.ok) {
           throw new Error('Could not load items.')
         }
 
-        setItems(await response.json())
+        const data = await response.json()
+        setItems(data)
         setStatus('ready')
       } catch {
-        if (!controller.signal.aborted) {
-          setStatus('error')
-        }
+        setStatus('error')
       }
     }
 
     loadItems()
-    return () => controller.abort()
   }, [])
 
   return (

@@ -9,20 +9,20 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 ## Implemented requirements
 
 - **1. Project folder.** README, backend dependencies, and frontend package files.
-- **2. Backend.** Django serves an HTML landing page and a JSON item API. SQLite stores items.
+- **2. Backend.** Django renders the landing page. Django REST Framework serves item JSON. SQLite stores items.
 - **3. Frontend.** React shop.
 
 Routes exist for signup, login, account, and inventory. Those pages are still placeholders.
 
 ## Design
 
-- Django renders `/` and serves item data at `/api/items/`.
-- SQLite uses `backend/db.sqlite3`. Migrations create the database.
-- React loads items through Vite’s `/api` proxy to Django.
+- Django renders `/` and serves item JSON at `/api/items/` through `ItemSerializer`.
+- SQLite uses `backend/db.sqlite3`. Migrations create the tables.
+- Vite serves React on port 5173. React calls Django on port 8000. CORS allows the two local Vite origins.
 
 ## Run locally
 
-Use Python 3.11 and Node.js 22.x (22.12 or later).
+Use Python 3.12 or 3.13 and Node.js 22.x (22.12 or later).
 
 ### Backend
 
@@ -30,13 +30,14 @@ From the project root in PowerShell:
 
 ```powershell
 cd backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py runserver
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
 ```
 
-On macOS or Linux, use `python3` to create the virtual environment and `./.venv/bin/python` for the remaining commands.
+Use `py -3.12` if you have Python 3.12. On macOS or Linux, create the environment with `python3.13 -m venv .venv` (or `python3.12`) and activate it with `source .venv/bin/activate`.
 
 ### Frontend
 
@@ -48,4 +49,4 @@ npm ci
 npm run dev
 ```
 
-Open the [Django landing page](http://127.0.0.1:8000/) and select **Open the shop**. A fresh database starts with no items.
+Keep Vite on port 5173. Open the [Django landing page](http://localhost:8000/) and select **Open the shop**. A fresh database starts with no items.

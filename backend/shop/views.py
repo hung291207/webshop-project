@@ -1,18 +1,17 @@
-from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.http import require_safe
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
 
 from .models import Item
+from .serializers import ItemSerializer
 
 
-@require_safe
 def landing(request):
     return render(request, "shop/landing.html")
 
 
-@require_safe
+@api_view(["GET", "HEAD"])
 def item_list(request):
-    items = Item.objects.order_by("-date_added", "-id").values(
-        "id", "title", "description", "price", "date_added"
-    )
-    return JsonResponse(list(items), safe=False)
+    items = Item.objects.order_by("-date_added", "-id")
+    serializer = ItemSerializer(items, many=True)
+    return Response(serializer.data)
