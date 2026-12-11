@@ -1,38 +1,44 @@
+import { useEffect, useState } from 'react'
 import ItemCard from '../components/ItemCard.jsx'
 
-const items = [
-  {
-    id: 1,
-    title: 'Desk lamp',
-    description: 'LED, 3 brightness levels',
-    price: '12.50',
-    date_added: '2026-12-06T14:30:00Z',
-  },
-  {
-    id: 2,
-    title: 'Plant pot',
-    description: 'Ceramic pot with a drainage tray',
-    price: '8.00',
-    date_added: '2026-12-07T10:00:00Z',
-  },
-  {
-    id: 3,
-    title: 'Laptop stand',
-    description: 'Foldable aluminium stand',
-    price: '19.90',
-    date_added: '2026-12-08T09:15:00Z',
-  },
-]
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 
 export default function Shop() {
+  const [items, setItems] = useState([])
+  const [status, setStatus] = useState('loading')
+
+  useEffect(() => {
+    async function loadItems() {
+      try {
+        const response = await fetch(`${API_URL}/items/`)
+        if (!response.ok) {
+          throw new Error('Could not load items.')
+        }
+
+        const data = await response.json()
+        setItems(data)
+        setStatus('ready')
+      } catch {
+        setStatus('error')
+      }
+    }
+
+    loadItems()
+  }, [])
+
   return (
     <section>
       <h2>Shop</h2>
-      <div className="card-grid">
-        {items.map((item) => (
-          <ItemCard key={item.id} item={item} />
-        ))}
-      </div>
+      {status === 'loading' && <p role="status">Loading items…</p>}
+      {status === 'error' && <p role="alert">Could not load items.</p>}
+      {status === 'ready' && items.length === 0 && <p>No items yet.</p>}
+      {items.length > 0 && (
+        <div className="card-grid">
+          {items.map((item) => (
+            <ItemCard key={item.id} item={item} />
+          ))}
+        </div>
+      )}
     </section>
   )
 }

@@ -1,17 +1,47 @@
 # WebShop Course Project
 
-Viet Hung Nguyen — hung29122007@gmail.com
+Course: Web Technologies 2026
 
-## Implemented requirements:
+Hung Nguyen - vhnguy@utu.fi
 
-- 3. Frontend built with React.
-- 13. Browser-addressable routes for the shop, sign-up, login, account, and inventory. The last four pages are placeholders.
+See [PROJECT.md](PROJECT.md) for course requirements.
 
-## How to run
+## Implemented requirements
+
+- **1. Project folder.** README, backend dependencies, and frontend package files.
+- **2. Backend.** Django renders the landing page. Django REST Framework serves item JSON. SQLite stores items.
+- **3. Frontend.** React shop.
+
+Routes exist for signup, login, account, and inventory. Those pages are still placeholders.
+
+## Design
+
+- Django renders `/` and serves item JSON at `/api/items/` through `ItemSerializer`.
+- SQLite uses `backend/db.sqlite3`. Migrations create the tables.
+- Vite serves React on port 5173. React calls Django on port 8000. CORS allows the two local Vite origins.
+
+## Run locally
+
+Use Python 3.12 or 3.13 and Node.js 22.x (22.12 or later).
+
+### Backend
+
+From the project root in PowerShell:
+
+```powershell
+cd backend
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+Use `py -3.12` if you have Python 3.12. On macOS or Linux, create the environment with `python3.13 -m venv .venv` (or `python3.12`) and activate it with `source .venv/bin/activate`.
 
 ### Frontend
 
-Use Node.js 22.12 or later within the 22.x release line.
+Open a second terminal at the project root.
 
 ```sh
 cd frontend
@@ -19,6 +49,4 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite.
-
-### Backend
+Keep Vite on port 5173. Open the [Django landing page](http://localhost:8000/) and select **Open the shop**. A fresh database starts with no items.
