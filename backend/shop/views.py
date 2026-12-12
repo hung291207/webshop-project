@@ -1,9 +1,11 @@
 from django.shortcuts import render
-from rest_framework.decorators import api_view
+from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from .models import Item
-from .serializers import ItemSerializer
+from .serializers import ItemSerializer, SignupSerializer
 
 
 def landing(request):
@@ -15,3 +17,12 @@ def item_list(request):
     items = Item.objects.order_by("-date_added", "-id")
     serializer = ItemSerializer(items, many=True)
     return Response(serializer.data)
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def signup(request):
+    serializer = SignupSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+    return Response(serializer.data, status=status.HTTP_201_CREATED)
