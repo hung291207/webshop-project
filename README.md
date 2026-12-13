@@ -12,13 +12,15 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - **2. Backend.** Django renders the landing page. Django REST Framework serves item JSON. SQLite stores items.
 - **3. Frontend.** React shop.
 - **6. Create account.** Sign up with a username, email, and password.
+- **7. Login.** Sign in with an existing username and password.
 
-Login, account, and inventory pages are still placeholders.
+Account and inventory pages are still placeholders.
 
 ## Design
 
 - Django renders `/` and serves item JSON at `/api/items/` through `ItemSerializer`.
 - `POST /api/signup/` validates signup fields and calls Django’s `create_user()` to hash the password.
+- Django issues a JWT at `/api/auth/token/`. React checks `/api/users/me/` and keeps the access token in memory.
 - SQLite uses `backend/db.sqlite3`. Migrations create the tables.
 - Vite serves React on port 5173. React calls Django on port 8000. CORS allows the two local Vite origins.
 
@@ -54,3 +56,5 @@ npm run dev
 Keep Vite on port 5173. Open the [Django landing page](http://localhost:8000/) and select **Open the shop**. A fresh database starts with no items.
 
 Choose **Sign up** in the shop menu, fill in the three fields, and select **Create account**.
+
+Choose **Log in** to sign in. Reloading the page or choosing **Sign out** clears the sign-in state. Sign in again when the access token expires.
