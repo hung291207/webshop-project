@@ -9,6 +9,12 @@ class ItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
         fields = ["id", "title", "description", "price", "date_added"]
+        read_only_fields = ["id", "date_added"]
+
+    def validate_price(self, price):
+        if price < 0:
+            raise serializers.ValidationError("Price cannot be negative.")
+        return price
 
 
 class SignupSerializer(serializers.ModelSerializer):

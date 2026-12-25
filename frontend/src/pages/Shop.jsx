@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
+import AddItemForm from '../components/AddItemForm.jsx'
 import ItemCard from '../components/ItemCard.jsx'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 
-export default function Shop() {
+export default function Shop({ accessToken }) {
   const [items, setItems] = useState([])
   const [status, setStatus] = useState('loading')
 
@@ -26,9 +27,16 @@ export default function Shop() {
     loadItems()
   }, [])
 
+  function showNewItem(item) {
+    setItems((currentItems) => [item, ...currentItems])
+  }
+
   return (
     <section>
       <h2>Shop</h2>
+      {accessToken && status === 'ready' && (
+        <AddItemForm accessToken={accessToken} apiUrl={API_URL} onItemAdded={showNewItem} />
+      )}
       {status === 'loading' && <p role="status">Loading items…</p>}
       {status === 'error' && <p role="alert">Could not load items.</p>}
       {status === 'ready' && items.length === 0 && <p>No items yet.</p>}

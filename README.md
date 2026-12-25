@@ -13,6 +13,7 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - **3. Frontend.** React shop.
 - **6. Create account.** Sign up with a username, email, and password.
 - **7. Login.** Sign in with an existing username and password.
+- **8. Add item.** Signed-in users can list items for sale.
 
 Account and inventory pages are still placeholders.
 
@@ -21,6 +22,7 @@ Account and inventory pages are still placeholders.
 - Django renders `/` and serves item JSON at `/api/items/` through `ItemSerializer`.
 - `POST /api/signup/` validates signup fields and calls Django’s `create_user()` to hash the password.
 - Django issues a JWT at `/api/auth/token/`. React checks `/api/users/me/` and keeps the access token in memory.
+- Anyone can read item listings. Signed-in users can send a `POST /api/items/` with the title, description, and price. Django records the seller and date added.
 - SQLite uses `backend/db.sqlite3`. Migrations create the tables.
 - Vite serves React on port 5173. React calls Django on port 8000. CORS allows the two local Vite origins.
 
@@ -58,3 +60,5 @@ Keep Vite on port 5173. Open the [Django landing page](http://localhost:8000/) a
 Choose **Sign up** in the shop menu, fill in the three fields, and select **Create account**.
 
 Choose **Log in** to sign in. Reloading the page or choosing **Sign out** clears the sign-in state. Sign in again when the access token expires.
+
+After signing in, open **Shop** and use **Add item**. The listing appears in the shop after Django saves it.

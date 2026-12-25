@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
 from .models import Item
@@ -12,8 +12,15 @@ def landing(request):
     return render(request, "shop/landing.html")
 
 
-@api_view(["GET", "HEAD"])
+@api_view(["GET", "HEAD", "POST"])
+@permission_classes([IsAuthenticatedOrReadOnly])
 def item_list(request):
+    if request.method == "POST":
+        serializer = ItemSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(seller=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
     items = Item.objects.order_by("-date_added", "-id")
     serializer = ItemSerializer(items, many=True)
     return Response(serializer.data)
