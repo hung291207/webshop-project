@@ -1,4 +1,6 @@
-from django.shortcuts import render
+from django.contrib.auth.models import User
+from django.db import transaction
+from django.shortcuts import redirect, render
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
@@ -9,7 +11,26 @@ from .serializers import ItemSerializer, SignupSerializer
 
 
 def landing(request):
-    return render(request, "shop/landing.html")
+    if request.method == "POST":
+        populate_database()
+        return redirect("/?populated=1")
+    return render(request, "shop/landing.html", {"populated": request.GET.get("populated") == "1"})
+
+
+@transaction.atomic
+def populate_database():
+    User.objects.all().delete()  # Also deletes their items.
+    for i in range(1, 7):
+        username = f"testuser{i}"
+        user = User.objects.create_user(username, f"{username}@shop.aa", f"pass{i}")
+        if i <= 3:
+            for j in range(1, 11):
+                Item.objects.create(
+                    seller=user,
+                    title=f"Item {i}-{j}",
+                    description=f"Sold by {username}",
+                    price=j * 5,
+                )
 
 
 @api_view(["GET", "HEAD", "POST"])

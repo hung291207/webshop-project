@@ -11,6 +11,8 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - **1. Project folder.** README, backend dependencies, and frontend package files.
 - **2. Backend.** Django renders the landing page. Django REST Framework serves item JSON. SQLite stores items.
 - **3. Frontend.** React shop.
+- **4. Database population.** Use **Reset database** on the landing page to replace all users and items with 6 test users and 30 items.
+- **5. Browse.** Anyone can see listings from all sellers with their title, description, price, and date added.
 - **6. Create account.** Sign up with a username, email, and password.
 - **7. Login.** Sign in with an existing username and password.
 - **8. Add item.** Signed-in users can list items for sale.
@@ -62,3 +64,5 @@ Choose **Sign up** in the shop menu, fill in the three fields, and select **Crea
 Choose **Log in** to sign in. Reloading the page or choosing **Sign out** clears the sign-in state. Sign in again when the access token expires.
 
 After signing in, open **Shop** and use **Add item**. The listing appears in the shop after Django saves it.
+
+If port 8000 is unavailable, run `python manage.py runserver 18000` and set `VITE_API_URL=http://localhost:18000/api` in `frontend/.env.local` before starting Vite. Open the landing page on port 18000.

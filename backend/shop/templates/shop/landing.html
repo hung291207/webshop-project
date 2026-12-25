@@ -9,6 +9,14 @@
   <main>
     <h1>WebShop</h1>
     <p><a href="http://localhost:5173/">Open the shop</a></p>
+    <form method="post">
+      {% csrf_token %}
+      <p>This replaces all users and items with test data.</p>
+      <button type="submit">Reset database</button>
+    </form>
+    {% if populated %}
+      <p role="status">Created 6 users and 30 items.</p>
+    {% endif %}
   </main>
 </body>
 </html>
