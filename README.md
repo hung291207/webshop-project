@@ -16,6 +16,7 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - **6. Create account.** Sign up with a username, email, and password.
 - **7. Login.** Sign in with an existing username and password.
 - **8. Add item.** Signed-in users can list items for sale.
+- **9. Add to cart.** Signed-in users can add other sellers' items to their own saved cart. Items remain available to other buyers.
 
 Account and inventory pages are still placeholders.
 
@@ -26,6 +27,7 @@ Account and inventory pages are still placeholders.
 - Django issues a JWT at `/api/auth/token/`. React checks `/api/users/me/` and keeps the access token in memory.
 - Anyone can read item listings. Signed-in users can send a `POST /api/items/` with the title, description, and price. Django records the seller and date added.
 - SQLite uses `backend/db.sqlite3`. Migrations create the tables.
+- `GET /api/cart/` lists the signed-in buyer's cart. `POST /api/items/<id>/cart/` adds an item, rejects the buyer's own listings, and prevents duplicates.
 - Vite serves React on port 5173. React calls Django on port 8000. CORS allows the two local Vite origins.
 
 ## Run locally
@@ -64,5 +66,7 @@ Choose **Sign up** in the shop menu, fill in the three fields, and select **Crea
 Choose **Log in** to sign in. Reloading the page or choosing **Sign out** clears the sign-in state. Sign in again when the access token expires.
 
 After signing in, open **Shop** and use **Add item**. The listing appears in the shop after Django saves it.
+
+Use **Add to cart** on another seller's listing. **Your cart** shows its title and price. Signing out hides the cart; signing back in restores it. Cart removal and payment are not implemented yet.
 
 If port 8000 is unavailable, run `python manage.py runserver 18000` and set `VITE_API_URL=http://localhost:18000/api` in `frontend/.env.local` before starting Vite. Open the landing page on port 18000.

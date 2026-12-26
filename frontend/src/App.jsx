@@ -27,7 +27,7 @@ export default function App() {
       </header>
       <main>
         <Routes>
-          <Route path="/" element={<Shop accessToken={account?.accessToken} />} />
+          <Route path="/" element={<Shop key={account?.accessToken || 'anonymous'} accessToken={account?.accessToken} username={account?.username} />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login isSignedIn={isSignedIn} onLogin={setAccount} />} />
           <Route path="/account" element={<Account />} />

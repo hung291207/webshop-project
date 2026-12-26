@@ -1,12 +1,12 @@
 from django.contrib.auth.models import User
 from django.db import transaction
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
-from .models import Item
+from .models import CartItem, Item
 from .serializers import ItemSerializer, SignupSerializer
 
 
@@ -42,7 +42,7 @@ def item_list(request):
         serializer.save(seller=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    items = Item.objects.order_by("-date_added", "-id")
+    items = Item.objects.select_related("seller").order_by("-date_added", "-id")
     serializer = ItemSerializer(items, many=True)
     return Response(serializer.data)
 
@@ -60,3 +60,22 @@ def signup(request):
 @permission_classes([IsAuthenticated])
 def current_user(request):
     return Response({"username": request.user.username})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def cart_list(request):
+    items = Item.objects.filter(cartitem__buyer=request.user).select_related("seller").order_by("id")
+    return Response(ItemSerializer(items, many=True).data)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def add_to_cart(request, item_id):
+    item = get_object_or_404(Item, id=item_id)
+    if item.seller_id == request.user.id:
+        return Response({"detail": "You cannot add your own item."}, status=status.HTTP_400_BAD_REQUEST)
+
+    cart_item, created = CartItem.objects.get_or_create(buyer=request.user, item=item)
+    response_status = status.HTTP_201_CREATED if created else status.HTTP_200_OK
+    return Response(ItemSerializer(cart_item.item).data, status=response_status)

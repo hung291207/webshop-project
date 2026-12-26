@@ -6,9 +6,11 @@ from .models import Item
 
 
 class ItemSerializer(serializers.ModelSerializer):
+    seller = serializers.CharField(source="seller.username", read_only=True)
+
     class Meta:
         model = Item
-        fields = ["id", "title", "description", "price", "date_added"]
+        fields = ["id", "title", "description", "price", "date_added", "seller"]
         read_only_fields = ["id", "date_added"]
 
     def validate_price(self, price):
