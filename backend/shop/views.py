@@ -7,7 +7,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticate
 from rest_framework.response import Response
 
 from .models import CartItem, Item
-from .serializers import ItemSerializer, SignupSerializer
+from .serializers import ItemSerializer, PasswordChangeSerializer, SignupSerializer
 
 
 def landing(request):
@@ -63,6 +63,20 @@ def signup(request):
 @permission_classes([IsAuthenticated])
 def current_user(request):
     return Response({"username": request.user.username})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def change_password(request):
+    serializer = PasswordChangeSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    passwords = serializer.validated_data
+    if not request.user.check_password(passwords["old_password"]):
+        return Response({"detail": "Incorrect old password."}, status=status.HTTP_400_BAD_REQUEST)
+
+    request.user.set_password(passwords["new_password"])
+    request.user.save(update_fields=["password"])
+    return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @api_view(["GET"])
