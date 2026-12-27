@@ -18,6 +18,7 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - **8. Add item.** Signed-in users can list items for sale.
 - **9. Add to cart.** Signed-in users can add other sellers' items to their own saved cart. Items remain available to other buyers.
 - **10. Search.** Anyone can search item titles. Each search sends a new API request.
+- **11. Remove from cart.** Buyers can remove items from their own cart.
 
 Account and inventory pages are still placeholders.
 
@@ -30,6 +31,7 @@ Account and inventory pages are still placeholders.
 - Anyone can read item listings. Signed-in users can send a `POST /api/items/` with the title, description, and price. Django records the seller and date added.
 - SQLite uses `backend/db.sqlite3`. Migrations create the tables.
 - `GET /api/cart/` lists the signed-in buyer's cart. `POST /api/items/<id>/cart/` adds an item, rejects the buyer's own listings, and prevents duplicates.
+- `DELETE /api/items/<id>/cart/` removes the item from the signed-in buyer's cart only.
 - Vite serves React on port 5173. React calls Django on port 8000. CORS allows the two local Vite origins.
 
 ## Run locally
@@ -71,6 +73,6 @@ Choose **Log in** to sign in. Reloading the page or choosing **Sign out** clears
 
 After signing in, open **Shop** and use **Add item**. The listing appears in the shop after Django saves it.
 
-Use **Add to cart** on another seller's listing. **Your cart** shows its title and price. Signing out hides the cart; signing back in restores it. Cart removal and payment are not implemented yet.
+Use **Add to cart** on another seller's listing. **Your cart** shows its title and price. Select **Remove** next to an item to take it out of your cart. Signing out hides the cart and signing back in restores it. Payment is not implemented yet.
 
 If port 8000 is unavailable, run `python manage.py runserver 18000` and set `VITE_API_URL=http://localhost:18000/api` in `frontend/.env.local` before starting Vite. Open the landing page on port 18000.

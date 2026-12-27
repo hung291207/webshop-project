@@ -13,6 +13,7 @@ export default function Shop({ accessToken, username }) {
   const [cartStatus, setCartStatus] = useState('loading')
   const [cartError, setCartError] = useState('')
   const [addingItem, setAddingItem] = useState(null)
+  const [removingItem, setRemovingItem] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -89,6 +90,27 @@ export default function Shop({ accessToken, username }) {
     }
   }
 
+  async function removeFromCart(item) {
+    setCartError('')
+    setRemovingItem(item.id)
+    try {
+      const response = await fetch(`${API_URL}/items/${item.id}/cart/`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (response.status === 401) {
+        setCartError('Sign out and log in again to remove an item.')
+        return
+      }
+      if (!response.ok) throw new Error('Could not remove the item.')
+      setCart((currentCart) => currentCart.filter((entry) => entry.id !== item.id))
+    } catch {
+      setCartError('Could not remove the item. Try again.')
+    } finally {
+      setRemovingItem(null)
+    }
+  }
+
   function searchItems(event) {
     event.preventDefault()
     setSearch({ title: searchText.trim() })
@@ -119,7 +141,15 @@ export default function Shop({ accessToken, username }) {
               <p role="status">{cart.length} item(s) in your cart.</p>
               <p>Items in your cart are still available to other buyers.</p>
               <ul>
-                {cart.map((item) => <li key={item.id}>{item.title} — €{item.price}</li>)}
+                {cart.map((item) => (
+                  <li key={item.id}>
+                    {item.title} — €{item.price}{' '}
+                    <button type="button" onClick={() => removeFromCart(item)}
+                      aria-label={`Remove ${item.title} from cart`} disabled={removingItem !== null}>
+                      {removingItem === item.id ? 'Removing…' : 'Remove'}
+                    </button>
+                  </li>
+                ))}
               </ul>
             </>
           )}

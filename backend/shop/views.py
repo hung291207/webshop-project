@@ -72,13 +72,17 @@ def cart_list(request):
     return Response(ItemSerializer(items, many=True).data)
 
 
-@api_view(["POST"])
+@api_view(["POST", "DELETE"])
 @permission_classes([IsAuthenticated])
-def add_to_cart(request, item_id):
+def cart_item(request, item_id):
+    if request.method == "DELETE":
+        CartItem.objects.filter(buyer=request.user, item_id=item_id).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     item = get_object_or_404(Item, id=item_id)
     if item.seller_id == request.user.id:
         return Response({"detail": "You cannot add your own item."}, status=status.HTTP_400_BAD_REQUEST)
 
-    cart_item, created = CartItem.objects.get_or_create(buyer=request.user, item=item)
+    _, created = CartItem.objects.get_or_create(buyer=request.user, item=item)
     response_status = status.HTTP_201_CREATED if created else status.HTTP_200_OK
-    return Response(ItemSerializer(cart_item.item).data, status=response_status)
+    return Response(ItemSerializer(item).data, status=response_status)
