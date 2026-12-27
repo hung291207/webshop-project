@@ -7,15 +7,23 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 export default function Shop({ accessToken, username }) {
   const [items, setItems] = useState([])
   const [status, setStatus] = useState('loading')
+  const [searchText, setSearchText] = useState('')
+  const [search, setSearch] = useState({ title: '' })
   const [cart, setCart] = useState([])
   const [cartStatus, setCartStatus] = useState('loading')
   const [cartError, setCartError] = useState('')
   const [addingItem, setAddingItem] = useState(null)
 
   useEffect(() => {
+    const controller = new AbortController()
+
     async function loadItems() {
+      setStatus('loading')
       try {
-        const response = await fetch(`${API_URL}/items/`)
+        const params = new URLSearchParams({ search: search.title })
+        const response = await fetch(`${API_URL}/items/?${params}`, {
+          signal: controller.signal,
+        })
         if (!response.ok) {
           throw new Error('Could not load items.')
         }
@@ -23,13 +31,14 @@ export default function Shop({ accessToken, username }) {
         const data = await response.json()
         setItems(data)
         setStatus('ready')
-      } catch {
-        setStatus('error')
+      } catch (error) {
+        if (error.name !== 'AbortError') setStatus('error')
       }
     }
 
     loadItems()
-  }, [])
+    return () => controller.abort()
+  }, [search])
 
   useEffect(() => {
     if (!accessToken) return
@@ -80,13 +89,26 @@ export default function Shop({ accessToken, username }) {
     }
   }
 
-  function showNewItem(item) {
-    setItems((currentItems) => [item, ...currentItems])
+  function searchItems(event) {
+    event.preventDefault()
+    setSearch({ title: searchText.trim() })
+  }
+
+  function showNewItem() {
+    setSearch((currentSearch) => ({ ...currentSearch }))
   }
 
   return (
     <section>
       <h2>Shop</h2>
+      <form className="search-form" onSubmit={searchItems}>
+        <label>
+          Search by title
+          <input type="search" name="search" value={searchText}
+            onChange={(event) => setSearchText(event.target.value)} />
+        </label>
+        <button type="submit">Search</button>
+      </form>
       {accessToken && (
         <section>
           <h3>Your cart</h3>
@@ -104,13 +126,13 @@ export default function Shop({ accessToken, username }) {
           {cartError && <p role="alert">{cartError}</p>}
         </section>
       )}
-      {accessToken && status === 'ready' && (
+      {accessToken && (
         <AddItemForm accessToken={accessToken} apiUrl={API_URL} onItemAdded={showNewItem} />
       )}
       {status === 'loading' && <p role="status">Loading items…</p>}
       {status === 'error' && <p role="alert">Could not load items.</p>}
-      {status === 'ready' && items.length === 0 && <p>No items yet.</p>}
-      {items.length > 0 && (
+      {status === 'ready' && items.length === 0 && <p>{search.title ? 'No items found.' : 'No items yet.'}</p>}
+      {status === 'ready' && items.length > 0 && (
         <div className="card-grid">
           {items.map((item) => (
             <ItemCard key={item.id} item={item}>

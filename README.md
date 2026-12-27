@@ -17,12 +17,14 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - **7. Login.** Sign in with an existing username and password.
 - **8. Add item.** Signed-in users can list items for sale.
 - **9. Add to cart.** Signed-in users can add other sellers' items to their own saved cart. Items remain available to other buyers.
+- **10. Search.** Anyone can search item titles. Each search sends a new API request.
 
 Account and inventory pages are still placeholders.
 
 ## Design
 
 - Django renders `/` and serves item JSON at `/api/items/` through `ItemSerializer`.
+- `GET /api/items/?search=...` filters titles by a case-insensitive partial match. An empty search shows all listings.
 - `POST /api/signup/` validates signup fields and calls Django’s `create_user()` to hash the password.
 - Django issues a JWT at `/api/auth/token/`. React checks `/api/users/me/` and keeps the access token in memory.
 - Anyone can read item listings. Signed-in users can send a `POST /api/items/` with the title, description, and price. Django records the seller and date added.
@@ -62,6 +64,8 @@ npm run dev
 Keep Vite on port 5173. Open the [Django landing page](http://localhost:8000/) and select **Open the shop**. A fresh database starts with no items.
 
 Choose **Sign up** in the shop menu, fill in the three fields, and select **Create account**.
+
+Use **Search by title** and select **Search** (or press Enter). Clear the field and search again to show all items.
 
 Choose **Log in** to sign in. Reloading the page or choosing **Sign out** clears the sign-in state. Sign in again when the access token expires.
 

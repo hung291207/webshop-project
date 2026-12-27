@@ -43,6 +43,9 @@ def item_list(request):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     items = Item.objects.select_related("seller").order_by("-date_added", "-id")
+    search = request.query_params.get("search", "").strip()
+    if search:
+        items = items.filter(title__icontains=search)
     serializer = ItemSerializer(items, many=True)
     return Response(serializer.data)
 
