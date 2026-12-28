@@ -20,6 +20,7 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - **10. Search.** Anyone can search item titles. Each search sends a new API request.
 - **11. Remove from cart.** Buyers can remove items from their own cart.
 - **12. Pay.** Review **Your cart** and select **Pay** to buy all items together. This simulates a purchase without real money.
+- **13. Routing.** The React shop has five routes on port 5173: `/` (shop), `/signup`, `/login`, `/account` and `/myitems`. Use the navigation links to switch pages without reloading.
 - **14. Edit account.** Signed-in users can change their password by entering their old and new passwords.
 - **15. Display inventory.** Open **My items** to see your items on sale, sold items and purchases.
 - **16. Edit item.** Under **My items → On sale**, select **Edit**, enter a new price and select **Save**. Items can still be edited while in someone else's cart.
