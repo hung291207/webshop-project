@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ItemCard from '../components/ItemCard.jsx'
+import EditPrice from '../components/EditPrice.jsx'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 const categories = [
@@ -38,6 +39,13 @@ export default function MyItems({ accessToken }) {
     return () => controller.abort()
   }, [accessToken])
 
+  function showNewPrice(id, price) {
+    setInventory((current) => ({
+      ...current,
+      on_sale: current.on_sale.map((item) => item.id === id ? { ...item, price } : item),
+    }))
+  }
+
   return (
     <section>
       <h2>My items</h2>
@@ -49,7 +57,13 @@ export default function MyItems({ accessToken }) {
           <h3>{title}</h3>
           {inventory[key].length === 0 ? <p>No items yet.</p> : (
             <div className="card-grid">
-              {inventory[key].map((item) => <ItemCard key={item.id} item={item} />)}
+              {inventory[key].map((item) => (
+                <ItemCard key={item.id} item={item}>
+                  {key === 'on_sale' && (
+                    <EditPrice item={item} accessToken={accessToken} apiUrl={API_URL} onSave={showNewPrice} />
+                  )}
+                </ItemCard>
+              ))}
             </div>
           )}
         </section>

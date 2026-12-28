@@ -21,6 +21,7 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - **11. Remove from cart.** Buyers can remove items from their own cart.
 - **14. Edit account.** Signed-in users can change their password by entering their old and new passwords.
 - **15. Display inventory.** Open **My items** to see your items on sale, sold items and purchases.
+- **16. Edit item.** Under **My items → On sale**, select **Edit**, enter a new price and select **Save**. Items can still be edited while in someone else's cart.
 
 ## Design
 
@@ -32,6 +33,7 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - Anyone can read item listings. Signed-in users can send a `POST /api/items/` with the title, description, and price. Django records the seller and date added.
 - SQLite uses `backend/db.sqlite3`. Migrations create the tables.
 - `GET /api/users/me/items/` groups the signed-in user's inventory. Items keep their original seller and record the buyer when sold.
+- `PATCH /api/items/<id>/price/` updates the price only for the seller's active listings.
 - `GET /api/cart/` lists the signed-in buyer's cart. `POST /api/items/<id>/cart/` adds an item, rejects the buyer's own listings, and prevents duplicates.
 - `DELETE /api/items/<id>/cart/` removes the item from the signed-in buyer's cart only.
 - Vite serves React on port 5173. React calls Django on port 8000. CORS allows the two local Vite origins.

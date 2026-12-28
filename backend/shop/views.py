@@ -7,7 +7,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticate
 from rest_framework.response import Response
 
 from .models import CartItem, Item
-from .serializers import ItemSerializer, PasswordChangeSerializer, SignupSerializer
+from .serializers import ItemSerializer, PasswordChangeSerializer, PriceSerializer, SignupSerializer
 
 
 def landing(request):
@@ -47,6 +47,18 @@ def item_list(request):
     if search:
         items = items.filter(title__icontains=search)
     serializer = ItemSerializer(items, many=True)
+    return Response(serializer.data)
+
+
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def edit_price(request, item_id):
+    serializer = PriceSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    price = serializer.validated_data["price"]
+    updated = Item.objects.filter(id=item_id, seller=request.user, buyer=None).update(price=price)
+    if not updated:
+        return Response({"detail": "Listing not found or already sold."}, status=status.HTTP_404_NOT_FOUND)
     return Response(serializer.data)
 
 

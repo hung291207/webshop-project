@@ -20,6 +20,12 @@ class ItemSerializer(serializers.ModelSerializer):
         return price
 
 
+class PriceSerializer(ItemSerializer):
+    class Meta:
+        model = Item
+        fields = ["price"]
+
+
 class LoginSerializer(TokenObtainPairSerializer):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
