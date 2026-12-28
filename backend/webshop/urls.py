@@ -12,5 +12,6 @@ urlpatterns = [
     path("api/signup/", views.signup, name="signup"),
     path("api/auth/token/", TokenObtainPairView.as_view(), name="token-obtain-pair"),
     path("api/users/me/", views.current_user, name="current-user"),
+    path("api/users/me/items/", views.inventory, name="inventory"),
     path("api/users/me/password/", views.change_password, name="change-password"),
 ]

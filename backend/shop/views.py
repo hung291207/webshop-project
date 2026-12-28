@@ -42,7 +42,7 @@ def item_list(request):
         serializer.save(seller=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    items = Item.objects.select_related("seller").order_by("-date_added", "-id")
+    items = Item.objects.filter(buyer=None).select_related("seller").order_by("-date_added", "-id")
     search = request.query_params.get("search", "").strip()
     if search:
         items = items.filter(title__icontains=search)
@@ -81,6 +81,18 @@ def change_password(request):
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
+def inventory(request):
+    items = Item.objects.select_related("seller").order_by("-date_added", "-id")
+    listings = items.filter(seller=request.user)
+    return Response({
+        "on_sale": ItemSerializer(listings.filter(buyer=None), many=True).data,
+        "sold": ItemSerializer(listings.filter(buyer__isnull=False), many=True).data,
+        "purchased": ItemSerializer(items.filter(buyer=request.user), many=True).data,
+    })
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def cart_list(request):
     items = Item.objects.filter(cartitem__buyer=request.user).select_related("seller").order_by("id")
     return Response(ItemSerializer(items, many=True).data)
@@ -93,7 +105,7 @@ def cart_item(request, item_id):
         CartItem.objects.filter(buyer=request.user, item_id=item_id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-    item = get_object_or_404(Item, id=item_id)
+    item = get_object_or_404(Item, id=item_id, buyer=None)
     if item.seller_id == request.user.id:
         return Response({"detail": "You cannot add your own item."}, status=status.HTTP_400_BAD_REQUEST)
 

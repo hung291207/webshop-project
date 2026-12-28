@@ -33,7 +33,7 @@ export default function App() {
           <Route path="/account" element={
             <Account accessToken={account?.accessToken} onPasswordChanged={() => setAccount(null)} />
           } />
-          <Route path="/myitems" element={<MyItems />} />
+          <Route path="/myitems" element={<MyItems key={account?.username} accessToken={account?.accessToken} />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
