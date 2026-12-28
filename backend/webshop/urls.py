@@ -10,6 +10,7 @@ urlpatterns = [
     path("api/items/<int:item_id>/price/", views.edit_price, name="edit-price"),
     path("api/items/<int:item_id>/cart/", views.cart_item, name="cart-item"),
     path("api/cart/", views.cart_list, name="cart-list"),
+    path("api/cart/pay/", views.pay, name="pay"),
     path("api/signup/", views.signup, name="signup"),
     path("api/auth/token/", TokenObtainPairView.as_view(), name="token-obtain-pair"),
     path("api/users/me/", views.current_user, name="current-user"),

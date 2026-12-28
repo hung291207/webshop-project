@@ -19,6 +19,7 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - **9. Add to cart.** Signed-in users can add other sellers' items to their own saved cart. Items remain available to other buyers.
 - **10. Search.** Anyone can search item titles. Each search sends a new API request.
 - **11. Remove from cart.** Buyers can remove items from their own cart.
+- **12. Pay.** Review **Your cart** and select **Pay** to buy all items together. This simulates a purchase without real money.
 - **14. Edit account.** Signed-in users can change their password by entering their old and new passwords.
 - **15. Display inventory.** Open **My items** to see your items on sale, sold items and purchases.
 - **16. Edit item.** Under **My items → On sale**, select **Edit**, enter a new price and select **Save**. Items can still be edited while in someone else's cart.
@@ -36,6 +37,7 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - `PATCH /api/items/<id>/price/` updates the price only for the seller's active listings.
 - `GET /api/cart/` lists the signed-in buyer's cart. `POST /api/items/<id>/cart/` adds an item, rejects the buyer's own listings, and prevents duplicates.
 - `DELETE /api/items/<id>/cart/` removes the item from the signed-in buyer's cart only.
+- `POST /api/cart/pay/` checks the displayed prices against the saved cart and current listings in one SQLite transaction. A successful purchase clears only the buyer's cart.
 - Vite serves React on port 5173. React calls Django on port 8000. CORS allows the two local Vite origins.
 
 ## Run locally
@@ -79,6 +81,8 @@ To change your password, open **Account**, enter both passwords and select **Cha
 
 After signing in, open **Shop** and use **Add item**. The listing appears in the shop after Django saves it.
 
-Use **Add to cart** on another seller's listing. **Your cart** shows its title and price. Select **Remove** next to an item to take it out of your cart. Signing out hides the cart and signing back in restores it. Payment is not implemented yet.
+Use **Add to cart** on another seller's listing. **Your cart** shows its title and price. Select **Remove** next to an item to take it out of your cart. Signing out hides the cart and signing back in restores it.
+
+If a price changes, review the updated price and select **Pay** again. Remove unavailable items manually. Neither case buys anything until the whole cart is ready. Successful purchases appear under **My items → Purchased**.
 
 If port 8000 is unavailable, run `python manage.py runserver 18000` and set `VITE_API_URL=http://localhost:18000/api` in `frontend/.env.local` before starting Vite. Open the landing page on port 18000.

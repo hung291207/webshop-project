@@ -103,11 +103,21 @@ def inventory(request):
     })
 
 
+def cart_entries(user):
+    return CartItem.objects.filter(buyer=user).select_related("item__seller").order_by("id")
+
+
+def cart_data(entry):
+    data = ItemSerializer(entry.item).data
+    data["price"] = str(entry.price)
+    data["unavailable"] = entry.item.buyer_id is not None
+    return data
+
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def cart_list(request):
-    items = Item.objects.filter(cartitem__buyer=request.user).select_related("seller").order_by("id")
-    return Response(ItemSerializer(items, many=True).data)
+    return Response([cart_data(entry) for entry in cart_entries(request.user)])
 
 
 @api_view(["POST", "DELETE"])
@@ -121,6 +131,39 @@ def cart_item(request, item_id):
     if item.seller_id == request.user.id:
         return Response({"detail": "You cannot add your own item."}, status=status.HTTP_400_BAD_REQUEST)
 
-    _, created = CartItem.objects.get_or_create(buyer=request.user, item=item)
+    entry, created = CartItem.objects.get_or_create(
+        buyer=request.user, item=item, defaults={"price": item.price}
+    )
     response_status = status.HTTP_201_CREATED if created else status.HTTP_200_OK
-    return Response(ItemSerializer(item).data, status=response_status)
+    return Response(cart_data(entry), status=response_status)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+@transaction.atomic
+def pay(request):
+    # Check the exact cart shown to the buyer, including changes from another tab.
+    entries = list(cart_entries(request.user))
+    prices = {str(entry.item_id): str(entry.price) for entry in entries}
+    displayed = request.data if isinstance(request.data, dict) else {}
+    changed = not entries or displayed != prices
+    cart = []
+    for entry in entries:
+        item = entry.item
+        price_changed = entry.price != item.price
+        if price_changed:
+            entry.price = item.price
+            entry.save(update_fields=["price"])
+        data = cart_data(entry)
+        key = str(item.id)
+        data["price_changed"] = price_changed or (key in displayed and displayed[key] != data["price"])
+        cart.append(data)
+        if price_changed or data["unavailable"]:
+            changed = True
+
+    if changed:
+        return Response({"cart": cart}, status=status.HTTP_409_CONFLICT)
+
+    Item.objects.filter(id__in=[entry.item_id for entry in entries]).update(buyer=request.user)
+    CartItem.objects.filter(buyer=request.user).delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)

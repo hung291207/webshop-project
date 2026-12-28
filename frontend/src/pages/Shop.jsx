@@ -14,6 +14,8 @@ export default function Shop({ accessToken, username }) {
   const [cartError, setCartError] = useState('')
   const [addingItem, setAddingItem] = useState(null)
   const [removingItem, setRemovingItem] = useState(null)
+  const [paying, setPaying] = useState(false)
+  const [paid, setPaid] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -64,6 +66,7 @@ export default function Shop({ accessToken, username }) {
   }, [accessToken])
 
   async function addToCart(item) {
+    setPaid(false)
     setCartError('')
     setAddingItem(item.id)
     try {
@@ -111,12 +114,51 @@ export default function Shop({ accessToken, username }) {
     }
   }
 
+  async function pay() {
+    setCartError('')
+    setPaying(true)
+    const prices = {}
+    for (const item of cart) {
+      prices[item.id] = item.price
+    }
+    try {
+      const response = await fetch(`${API_URL}/cart/pay/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(prices),
+      })
+      if (response.status === 401) {
+        setCartError('Sign out and log in again to pay.')
+        return
+      }
+      if (response.status === 409) {
+        const data = await response.json()
+        setCart(data.cart)
+        setCartError('Your cart changed. Review it before paying again.')
+      } else if (response.ok) {
+        setCart([])
+        setPaid(true)
+      } else {
+        setCartError('Could not complete the purchase.')
+        return
+      }
+      refreshItems()
+    } catch {
+      setCartError('Could not confirm the purchase. Check My items before trying again.')
+    } finally {
+      setPaying(false)
+    }
+  }
+
   function searchItems(event) {
     event.preventDefault()
     setSearch({ title: searchText.trim() })
   }
 
-  function showNewItem() {
+  function refreshItems() {
     setSearch((currentSearch) => ({ ...currentSearch }))
   }
 
@@ -144,20 +186,29 @@ export default function Shop({ accessToken, username }) {
                 {cart.map((item) => (
                   <li key={item.id}>
                     {item.title} — €{item.price}{' '}
+                    {item.price_changed && <span role="alert">Price changed to €{item.price}. </span>}
+                    {item.unavailable && <span role="alert">No longer available. Remove this item. </span>}
                     <button type="button" onClick={() => removeFromCart(item)}
-                      aria-label={`Remove ${item.title} from cart`} disabled={removingItem !== null}>
+                      aria-label={`Remove ${item.title} from cart`} disabled={paying || removingItem !== null}>
                       {removingItem === item.id ? 'Removing…' : 'Remove'}
                     </button>
                   </li>
                 ))}
               </ul>
+              {cart.length > 0 && (
+                <button type="button" onClick={pay}
+                  disabled={paying || addingItem !== null || removingItem !== null || cart.some((item) => item.unavailable)}>
+                  {paying ? 'Processing…' : 'Pay'}
+                </button>
+              )}
+              {paid && <p role="status">Purchase complete. See your purchases in My items.</p>}
             </>
           )}
           {cartError && <p role="alert">{cartError}</p>}
         </section>
       )}
       {accessToken && (
-        <AddItemForm accessToken={accessToken} apiUrl={API_URL} onItemAdded={showNewItem} />
+        <AddItemForm accessToken={accessToken} apiUrl={API_URL} onItemAdded={refreshItems} />
       )}
       {status === 'loading' && <p role="status">Loading items…</p>}
       {status === 'error' && <p role="alert">Could not load items.</p>}
@@ -168,7 +219,7 @@ export default function Shop({ accessToken, username }) {
             <ItemCard key={item.id} item={item}>
               {accessToken && (item.seller === username ? <p>Your item</p> : (
                 <button type="button" onClick={() => addToCart(item)}
-                  disabled={cartStatus !== 'ready' || addingItem !== null || cart.some((entry) => entry.id === item.id)}>
+                  disabled={cartStatus !== 'ready' || paying || addingItem !== null || cart.some((entry) => entry.id === item.id)}>
                   {cart.some((entry) => entry.id === item.id) ? 'In your cart' : addingItem === item.id ? 'Adding…' : 'Add to cart'}
                 </button>
               ))}
