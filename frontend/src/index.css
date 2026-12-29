@@ -16,9 +16,31 @@ body {
   min-height: 100vh;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 button,
+textarea,
 input {
   font: inherit;
+}
+
+input, textarea {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #8795ad;
+  border-radius: 0.35rem;
+}
+
+:focus-visible {
+  outline: 3px solid #da8515;
+  outline-offset: 3px;
+}
+
+[role="alert"] {
+  display: block;
+  color: #a22222;
 }
 
 button {
@@ -28,6 +50,16 @@ button {
   color: #fff;
   background: #3157a4;
   cursor: pointer;
+}
+
+button.secondary {
+  background: white;
+  color: #254d9b;
+}
+
+button:hover:not(:disabled) {
+  background: #203f7a;
+  color: white;
 }
 
 button:disabled {

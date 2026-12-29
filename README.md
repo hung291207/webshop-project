@@ -24,6 +24,7 @@ See [PROJECT.md](PROJECT.md) for course requirements.
 - **14. Edit account.** Signed-in users can change their password by entering their old and new passwords.
 - **15. Display inventory.** Open **My items** to see your items on sale, sold items and purchases.
 - **16. Edit item.** Under **My items → On sale**, select **Edit**, enter a new price and select **Save**. Items can still be edited while in someone else's cart.
+- **17. Usability.** The shop shows a cart total, highlights price and availability changes, and keeps the listing form collapsed until you select **Add item**.
 
 ## Design
 

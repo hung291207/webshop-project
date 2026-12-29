@@ -45,7 +45,6 @@ export default function AddItemForm({ accessToken, apiUrl, onItemAdded }) {
 
   return (
     <section>
-      <h3>Add item</h3>
       <form className="login-form" onSubmit={addItem}>
         <label>
           Title

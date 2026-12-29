@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import AddItemForm from '../components/AddItemForm.jsx'
 import ItemCard from '../components/ItemCard.jsx'
 
@@ -162,6 +163,11 @@ export default function Shop({ accessToken, username }) {
     setSearch((currentSearch) => ({ ...currentSearch }))
   }
 
+  let totalCents = 0
+  for (const item of cart) {
+    if (!item.unavailable) totalCents += Math.round(Number(item.price) * 100)
+  }
+
   return (
     <section>
       <h2>Shop</h2>
@@ -172,23 +178,31 @@ export default function Shop({ accessToken, username }) {
             onChange={(event) => setSearchText(event.target.value)} />
         </label>
         <button type="submit">Search</button>
+        {search.title && (
+          <button type="button" className="secondary" onClick={() => {
+            setSearchText('')
+            setSearch({ title: '' })
+          }}>Show all</button>
+        )}
       </form>
       {accessToken && (
-        <section>
+        <section className="cart">
           <h3>Your cart</h3>
           {cartStatus === 'loading' && <p role="status">Loading cart…</p>}
           {cartStatus === 'error' && <p role="alert">Could not load cart. Reload the page and log in again.</p>}
           {cartStatus === 'ready' && (
             <>
-              <p role="status">{cart.length} item(s) in your cart.</p>
-              <p>Items in your cart are still available to other buyers.</p>
+              <p role="status">{cart.length === 0 ? 'Your cart is empty.' :
+                `${cart.length} ${cart.length === 1 ? 'item' : 'items'} · Items are not reserved.`}</p>
               <ul>
                 {cart.map((item) => (
                   <li key={item.id}>
-                    {item.title} — €{item.price}{' '}
-                    {item.price_changed && <span role="alert">Price changed to €{item.price}. </span>}
-                    {item.unavailable && <span role="alert">No longer available. Remove this item. </span>}
-                    <button type="button" onClick={() => removeFromCart(item)}
+                    <div>
+                      {item.title} — €{item.price}
+                      {item.price_changed && <span role="alert">Price changed. Review the new price.</span>}
+                      {item.unavailable && <span role="alert">No longer available. Remove this item.</span>}
+                    </div>
+                    <button type="button" className="secondary" onClick={() => removeFromCart(item)}
                       aria-label={`Remove ${item.title} from cart`} disabled={paying || removingItem !== null}>
                       {removingItem === item.id ? 'Removing…' : 'Remove'}
                     </button>
@@ -196,19 +210,25 @@ export default function Shop({ accessToken, username }) {
                 ))}
               </ul>
               {cart.length > 0 && (
-                <button type="button" onClick={pay}
-                  disabled={paying || addingItem !== null || removingItem !== null || cart.some((item) => item.unavailable)}>
-                  {paying ? 'Processing…' : 'Pay'}
-                </button>
+                <div className="checkout">
+                  <strong>Total for available items: €{(totalCents / 100).toFixed(2)}</strong>
+                  <button type="button" onClick={pay}
+                    disabled={paying || addingItem !== null || removingItem !== null || cart.some((item) => item.unavailable)}>
+                    {paying ? 'Processing…' : 'Pay'}
+                  </button>
+                </div>
               )}
-              {paid && <p role="status">Purchase complete. See your purchases in My items.</p>}
+              {paid && <p role="status">Purchase complete. <Link to="/myitems">View my items</Link></p>}
             </>
           )}
           {cartError && <p role="alert">{cartError}</p>}
         </section>
       )}
       {accessToken && (
-        <AddItemForm accessToken={accessToken} apiUrl={API_URL} onItemAdded={refreshItems} />
+        <details>
+          <summary>Add item</summary>
+          <AddItemForm accessToken={accessToken} apiUrl={API_URL} onItemAdded={refreshItems} />
+        </details>
       )}
       {status === 'loading' && <p role="status">Loading items…</p>}
       {status === 'error' && <p role="alert">Could not load items.</p>}
