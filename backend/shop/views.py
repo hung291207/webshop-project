@@ -104,14 +104,16 @@ def inventory(request):
 
 
 def cart_entries(user):
-    return CartItem.objects.filter(buyer=user).select_related("item__seller").order_by("id")
+    return CartItem.objects.filter(buyer=user).select_related("item").order_by("id")
 
 
 def cart_data(entry):
-    data = ItemSerializer(entry.item).data
-    data["price"] = str(entry.price)
-    data["unavailable"] = entry.item.buyer_id is not None
-    return data
+    return {
+        "id": entry.item_id,
+        "title": entry.item.title,
+        "price": str(entry.price),
+        "unavailable": entry.item.buyer_id is not None,
+    }
 
 
 @api_view(["GET"])

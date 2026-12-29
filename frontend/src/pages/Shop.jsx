@@ -163,8 +163,10 @@ export default function Shop({ accessToken, username }) {
     setSearch((currentSearch) => ({ ...currentSearch }))
   }
 
+  const cartIds = new Set()
   let totalCents = 0
   for (const item of cart) {
+    cartIds.add(item.id)
     if (!item.unavailable) totalCents += Math.round(Number(item.price) * 100)
   }
 
@@ -239,8 +241,8 @@ export default function Shop({ accessToken, username }) {
             <ItemCard key={item.id} item={item}>
               {accessToken && (item.seller === username ? <p>Your item</p> : (
                 <button type="button" onClick={() => addToCart(item)}
-                  disabled={cartStatus !== 'ready' || paying || addingItem !== null || cart.some((entry) => entry.id === item.id)}>
-                  {cart.some((entry) => entry.id === item.id) ? 'In your cart' : addingItem === item.id ? 'Adding…' : 'Add to cart'}
+                  disabled={cartStatus !== 'ready' || paying || addingItem !== null || cartIds.has(item.id)}>
+                  {cartIds.has(item.id) ? 'In your cart' : addingItem === item.id ? 'Adding…' : 'Add to cart'}
                 </button>
               ))}
             </ItemCard>
